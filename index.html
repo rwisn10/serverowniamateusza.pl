@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cytaty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E7ECF1; --ink:#13203A; --muted:#5A6679; --line:#9AA6B8; --accent:#FFC82E; --on-accent:#13203A;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0E1626; --ink:#EDF1F7; --muted:#97A3B8; --line:#3A465C; color-scheme:dark;}
+}
+:root[data-theme="dark"]{--bg:#0E1626; --ink:#EDF1F7; --muted:#97A3B8; --line:#3A465C; color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.35}
+.wrap{max-width:62rem;margin:0 auto;padding:1.25rem clamp(1rem,5vw,3rem) 4rem}
+h1{font-size:1rem;font-weight:700;margin:0 0 2rem;letter-spacing:.01em}
+.build{min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.25rem;margin-bottom:3rem}
+.notice{margin:0;font-size:clamp(2rem,7vw,4rem);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.bar{position:relative;overflow:hidden;width:min(32rem,100%);height:1.5rem;border:2px solid var(--ink);border-radius:.4rem}
+.fill{position:absolute;top:3px;bottom:3px;left:-35%;width:35%;background:var(--accent);border-radius:.2rem;animation:slide 1.3s linear infinite}
+@keyframes slide{from{left:-35%}to{left:100%}}
+@media (prefers-reduced-motion:reduce){.fill{animation:none;left:3px;width:60%}}
+.hero{border-left:.6rem solid var(--accent);padding:.5rem 0 .5rem clamp(1rem,3vw,2rem);min-height:min(60vh,26rem);display:flex;flex-direction:column;justify-content:space-between;gap:2rem}
+.hero blockquote{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.02;transition:opacity .15s;overflow-wrap:anywhere}
+.hero blockquote.out{opacity:0}
+.hero blockquote.xl{font-size:clamp(4rem,19vw,12rem)}
+.hero blockquote.l{font-size:clamp(2.6rem,10vw,6.5rem)}
+.hero blockquote.m{font-size:clamp(1.9rem,6vw,3.6rem);line-height:1.08}
+.hero blockquote.s{font-size:clamp(1.4rem,4vw,2.4rem);line-height:1.15;font-weight:700}
+button{font:inherit;cursor:pointer}
+.next{align-self:flex-start;background:var(--accent);color:var(--on-accent);border:0;border-radius:.4rem;padding:.8rem 1.3rem;font-weight:700}
+.next:hover{filter:brightness(.95)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h2{font-size:1rem;font-weight:700;margin:4rem 0 0}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:1.1rem 0;border-top:2px dashed var(--line)}
+li:last-child{border-bottom:2px dashed var(--line)}
+li p{margin:0;font-size:clamp(1.15rem,3vw,1.5rem);font-weight:400;max-width:42rem;overflow-wrap:anywhere}
+.copy{flex:none;background:none;border:1px solid var(--line);color:var(--muted);border-radius:.4rem;padding:.35rem .7rem;font-size:.85rem}
+.copy:hover{color:var(--ink);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.hero blockquote{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Cytaty</h1>
+  <section class="build" aria-label="Status strony">
+    <p class="notice">Strona w budowie</p>
+    <div class="bar" role="progressbar" aria-label="Ładowanie"><div class="fill"></div></div>
+  </section>
+  <section class="hero" aria-live="polite">
+    <blockquote id="q"></blockquote>
+    <button class="next" id="next" type="button">Losuj inny</button>
+  </section>
+  <h2>Wszystkie cytaty</h2>
+  <ul id="list"></ul>
+</main>
+<script>
+const quotes = [
+  "To, że choć może ci się pewne żeby wydają to rzeczywistosc wygląda inaczej.",
+  "…Wno.",
+  "Przepisy są głupie.",
+  "kanar mnie złapał xd.",
+  "Muszę mieć wirusa, Jak wylacze ekran i włączę uruchamia mi się chrome z jakas strona kasyn albo z fajnymi filmikami"
+];
+const q = document.getElementById("q");
+const list = document.getElementById("list");
+let current = -1;
+
+function sizeFor(t){ return t.length <= 12 ? "xl" : t.length <= 30 ? "l" : t.length <= 90 ? "m" : "s"; }
+
+function show(i){
+  current = i;
+  const t = quotes[i];
+  q.className = sizeFor(t);
+  q.textContent = "„" + t + "”";
+}
+
+function next(){
+  let i;
+  do { i = Math.floor(Math.random() * quotes.length); } while (i === current && quotes.length > 1);
+  q.classList.add("out");
+  setTimeout(() => { show(i); q.classList.remove("out"); }, 150);
+}
+
+quotes.forEach(t => {
+  const li = document.createElement("li");
+  const p = document.createElement("p");
+  p.textContent = "„" + t + "”";
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "copy"; b.textContent = "Kopiuj";
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(t); b.textContent = "Skopiowano"; }
+    catch (e) { b.textContent = "Nie udało się"; }
+    setTimeout(() => { b.textContent = "Kopiuj"; }, 1500);
+  });
+  li.append(p, b);
+  list.append(li);
+});
+
+document.getElementById("next").addEventListener("click", next);
+show(Math.floor(Math.random() * quotes.length));
+</script>
+</body>
+</html>
